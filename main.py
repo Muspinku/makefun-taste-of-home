@@ -78,6 +78,14 @@ def validate_entry(entry: str) -> None:
             raise ValueError(f"entry is missing required beat: {beat!r}")
 
 
+def entry_digest(entry: str) -> int:
+    """Return a tiny checksum so silent wording drift is visible."""
+    total = 0
+    for position, character in enumerate(entry, start=1):
+        total = (total + position * ord(character)) % 1000003
+    return total
+
+
 def output_directory() -> Path:
     """Return where ``entry.txt`` belongs.
 
@@ -106,7 +114,10 @@ def main() -> int:
     # newline and no platform newline translation.
     target.write_bytes(ENTRY.encode("utf-8"))
 
-    print(f"wrote {len(ENTRY)} characters to {target}")
+    print(
+        f"wrote {len(ENTRY)} characters to {target} "
+        f"(checksum {entry_digest(ENTRY)})"
+    )
     return 0
 
 
